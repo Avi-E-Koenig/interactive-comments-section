@@ -5,7 +5,7 @@ import { readSaved, save } from './comments/storage';
 import { CommentForm } from './components/CommentForm/CommentForm';
 import { CommentThread } from './components/CommentThread/CommentThread';
 import { DeleteDialog } from './components/DeleteDialog/DeleteDialog';
-import { useAnnouncement } from './useAnnouncement';
+import { useAnnouncement } from './hooks/useAnnouncement';
 import { useNow } from './hooks/useNow';
 import './App.css';
 
