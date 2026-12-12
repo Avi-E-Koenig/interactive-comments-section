@@ -41,6 +41,11 @@ export function App() {
     announce('Reply added');
   }
 
+  function edit(id: number, content: string) {
+    dispatch({ type: 'edited', id, content });
+    announce('Comment updated');
+  }
+
   return (
     <div className="page">
       <main className="page__main">
@@ -65,6 +70,7 @@ export function App() {
                     now={now}
                     onVote={(id, vote) => dispatch({ type: 'voted', id, vote })}
                     onReply={addReply}
+                    onEdit={edit}
                   />
                 </li>
               ))}

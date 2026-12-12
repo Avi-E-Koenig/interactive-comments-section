@@ -64,3 +64,13 @@
     align-self: start;
   }
 }
+
+/* Editing inside a card: the button goes under the field at every width */
+.comment-form--in-card {
+  grid-template:
+    'field' auto
+    'submit' auto
+    / minmax(0, 1fr);
+  justify-items: end;
+  padding: 0;
+}

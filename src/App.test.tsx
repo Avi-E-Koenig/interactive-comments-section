@@ -249,3 +249,88 @@ describe('replying', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe('editing', () => {
+  const editButton = () => screen.getByRole('button', { name: 'Edit' });
+  const field = () => screen.getByRole('textbox', { name: 'Edit your reply' });
+  const update = () => screen.getByRole('button', { name: 'Update' });
+
+  it('replaces the text of your reply', async () => {
+    const user = await openApp();
+
+    await user.click(editButton());
+    expect(field()).toHaveValue("@ramsesmiron I couldn't agree more.");
+    await user.type(field(), ' Really!');
+    await user.click(update());
+
+    const reply = within(card("I couldn't agree more. Really!"));
+    expect(reply.getByText('@ramsesmiron')).toBeInTheDocument();
+    expect(reply.getByText('2 days ago')).toBeInTheDocument();
+    expect(screen.getByText('Comment updated')).toBeInTheDocument();
+  });
+
+  it('closes the form after the update and returns the focus to Edit', async () => {
+    const user = await openApp();
+
+    await user.click(editButton());
+    expect(field()).toHaveFocus();
+    await user.click(update());
+
+    expect(screen.queryByRole('textbox', { name: 'Edit your reply' })).not.toBeInTheDocument();
+    expect(editButton()).toHaveFocus();
+  });
+
+  it('keeps the old text when Edit is pressed again', async () => {
+    const user = await openApp();
+
+    await user.click(editButton());
+    await user.clear(field());
+    await user.click(editButton());
+
+    expect(card("I couldn't agree more.")).toBeInTheDocument();
+  });
+
+  it('does not save an empty reply', async () => {
+    const user = await openApp();
+
+    await user.click(editButton());
+    await user.clear(field());
+    await user.click(update());
+
+    expect(field()).toBeInvalid();
+  });
+
+  it('drops the mention when you remove it', async () => {
+    const user = await openApp();
+
+    await user.click(editButton());
+    await user.clear(field());
+    await user.type(field(), 'No names');
+    await user.click(update());
+
+    expect(within(card('No names')).queryByText('@ramsesmiron')).not.toBeInTheDocument();
+  });
+
+  it('edits a comment you just added', async () => {
+    const user = await openApp();
+    await user.type(screen.getByRole('textbox', { name: 'Add a comment' }), 'Helo');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+
+    await user.click(within(card('Helo')).getByRole('button', { name: 'Edit' }));
+    const edit = screen.getByRole('textbox', { name: 'Edit your comment' });
+    await user.clear(edit);
+    await user.type(edit, 'Hello');
+    await user.click(update());
+
+    expect(card('Hello')).toHaveAccessibleName('Comment by juliusomo');
+  });
+
+  it('offers Edit on your own posts only', async () => {
+    await openApp();
+
+    expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
+    expect(within(card("I couldn't agree more.")).getByRole('button', { name: 'Edit' })).toBe(
+      editButton(),
+    );
+  });
+});

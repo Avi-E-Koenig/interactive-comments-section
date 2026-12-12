@@ -5,7 +5,8 @@ import { Avatar } from '../Avatar/Avatar';
 import './CommentForm.css';
 
 interface CommentFormProps {
-  author: User;
+  /** Shows the avatar. Left out inside a card, which already has one */
+  author?: User;
   label: string;
   submitLabel: string;
   initialText?: string;
@@ -52,7 +53,11 @@ export function CommentForm({
   }
 
   return (
-    <form className="comment-form" noValidate onSubmit={handleSubmit}>
+    <form
+      className={author ? 'comment-form' : 'comment-form comment-form--in-card'}
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <label className="visually-hidden" htmlFor={id}>
         {label}
       </label>
@@ -67,9 +72,11 @@ export function CommentForm({
           setText(event.target.value);
         }}
       />
-      <div className="comment-form__avatar">
-        <Avatar user={author} />
-      </div>
+      {author && (
+        <div className="comment-form__avatar">
+          <Avatar user={author} />
+        </div>
+      )}
       <button className="comment-form__submit button" type="submit">
         {submitLabel}
       </button>

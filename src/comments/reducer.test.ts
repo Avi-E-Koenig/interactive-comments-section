@@ -130,3 +130,18 @@ describe('replyAdded', () => {
     expect(comments[0].replies).toEqual([]);
   });
 });
+
+describe('edited', () => {
+  it('changes only the text of a comment', () => {
+    const { comments } = reduce({ type: 'edited', id: 1, content: 'New text' });
+
+    expect(comments[0]).toEqual({ ...state.comments[0], content: 'New text' });
+    expect(comments[1]).toEqual(state.comments[1]);
+  });
+
+  it('changes a reply', () => {
+    const { comments } = reduce({ type: 'edited', id: 4, content: 'New text' });
+
+    expect(comments[1].replies.map(({ content }) => content)).toEqual(['post 3', 'New text']);
+  });
+});

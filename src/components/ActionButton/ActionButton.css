@@ -1,0 +1,12 @@
+.action-button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.action-button:hover {
+  color: var(--color-accent-hover);
+}

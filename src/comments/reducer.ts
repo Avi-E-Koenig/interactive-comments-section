@@ -4,7 +4,8 @@ export type Action =
   | { type: 'loaded'; discussion: Discussion }
   | { type: 'voted'; id: number; vote: Vote }
   | { type: 'commentAdded'; content: string; createdAt: number }
-  | { type: 'replyAdded'; to: number; content: string; createdAt: number };
+  | { type: 'replyAdded'; to: number; content: string; createdAt: number }
+  | { type: 'edited'; id: number; content: string };
 
 /** The state is null until the comments have loaded */
 export function reducer(state: Discussion | null, action: Action): Discussion | null {
@@ -19,6 +20,8 @@ export function reducer(state: Discussion | null, action: Action): Discussion | 
       return updatePost(state, action.id, (post) => ({
         vote: post.vote === action.vote ? 0 : action.vote,
       }));
+    case 'edited':
+      return updatePost(state, action.id, () => ({ content: action.content }));
     case 'commentAdded':
       return {
         ...state,
