@@ -5,6 +5,8 @@ import { Avatar } from '../Avatar/Avatar';
 import './CommentForm.css';
 
 interface CommentFormProps {
+  /** For the button that opens the form */
+  id?: string;
   /** Shows the avatar. Left out inside a card, which already has one */
   author?: User;
   label: string;
@@ -18,6 +20,7 @@ interface CommentFormProps {
 }
 
 export function CommentForm({
+  id,
   author,
   label,
   submitLabel,
@@ -26,7 +29,7 @@ export function CommentForm({
   autoFocus = false,
   onSubmit,
 }: CommentFormProps) {
-  const id = useId();
+  const fieldId = useId();
   const [text, setText] = useState(initialText);
   const field = useRef<HTMLTextAreaElement>(null);
 
@@ -54,16 +57,17 @@ export function CommentForm({
 
   return (
     <form
+      id={id}
       className={author ? 'comment-form' : 'comment-form comment-form--in-card'}
       noValidate
       onSubmit={handleSubmit}
     >
-      <label className="visually-hidden" htmlFor={id}>
+      <label className="visually-hidden" htmlFor={fieldId}>
         {label}
       </label>
       <textarea
         className="comment-form__field"
-        id={id}
+        id={fieldId}
         ref={field}
         placeholder={`${label}…`}
         value={text}

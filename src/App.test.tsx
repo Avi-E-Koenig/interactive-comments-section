@@ -225,6 +225,17 @@ describe('replying', () => {
     expect(replyButton('Impressive!')).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('connects the open form to the button that controls it', async () => {
+    const user = await openApp();
+    expect(replyButton('Impressive!')).not.toHaveAttribute('aria-controls');
+
+    await user.click(replyButton('Impressive!'));
+
+    const form = field('amyrobson').closest('form')!;
+    expect(form.id).not.toBe('');
+    expect(replyButton('Impressive!')).toHaveAttribute('aria-controls', form.id);
+  });
+
   it('closes the form without replying when Reply is pressed again', async () => {
     const user = await openApp();
 

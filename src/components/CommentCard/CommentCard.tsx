@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { timeAgo } from '../../comments/dates';
 import {
   totalScore,
@@ -36,6 +36,7 @@ export function CommentCard({
 }: CommentCardProps) {
   // Your own posts have an edit form, the others a reply form. Never both
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const formId = useId();
   const formButton = useRef<HTMLButtonElement>(null);
 
   const { username } = post.user;
@@ -71,6 +72,7 @@ export function CommentCard({
         {isOwn && isFormOpen ? (
           <div className="comment-card__content">
             <CommentForm
+              id={formId}
               label={isReply ? 'Edit your reply' : 'Edit your comment'}
               submitLabel="Update"
               initialText={post.content}
@@ -97,6 +99,7 @@ export function CommentCard({
           <ActionButton
             icon={isOwn ? 'edit' : 'reply'}
             aria-expanded={isFormOpen}
+            aria-controls={isFormOpen ? formId : undefined}
             onClick={() => setIsFormOpen(!isFormOpen)}
             ref={formButton}
           >
@@ -106,6 +109,7 @@ export function CommentCard({
       </article>
       {!isOwn && isFormOpen && (
         <CommentForm
+          id={formId}
           author={currentUser}
           label={`Reply to ${username}`}
           submitLabel="Reply"
