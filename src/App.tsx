@@ -42,7 +42,12 @@ export function App() {
           <ul className="page__comments">
             {discussion.comments.map((comment) => (
               <li key={comment.id}>
-                <CommentThread comment={comment} currentUser={discussion.currentUser} now={now} />
+                <CommentThread
+                  comment={comment}
+                  currentUser={discussion.currentUser}
+                  now={now}
+                  onVote={(id, vote) => dispatch({ type: 'voted', id, vote })}
+                />
               </li>
             ))}
           </ul>

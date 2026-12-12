@@ -109,3 +109,32 @@ describe('reading', () => {
     expect(within(card("I couldn't agree more.")).getByText('3 days ago')).toBeInTheDocument();
   });
 });
+
+describe('voting', () => {
+  const vote = (text: string, name: 'Upvote' | 'Downvote') =>
+    within(card(text)).getByRole('button', { name });
+
+  it('counts one vote per comment, which can be changed and taken back', async () => {
+    const user = await openApp();
+    const comment = within(card('Impressive!'));
+    expect(comment.getByText('12')).toBeInTheDocument();
+
+    await user.click(vote('Impressive!', 'Upvote'));
+    expect(comment.getByText('13')).toBeInTheDocument();
+
+    await user.click(vote('Impressive!', 'Downvote'));
+    expect(comment.getByText('11')).toBeInTheDocument();
+
+    await user.click(vote('Impressive!', 'Downvote'));
+    expect(comment.getByText('12')).toBeInTheDocument();
+  });
+
+  it('votes on a reply without changing its comment', async () => {
+    const user = await openApp();
+
+    await user.click(vote('Focus on the fundamentals first.', 'Upvote'));
+
+    expect(within(card('Focus on the fundamentals first.')).getByText('2')).toBeInTheDocument();
+    expect(within(card('How long have you been coding for?')).getByText('5')).toBeInTheDocument();
+  });
+});

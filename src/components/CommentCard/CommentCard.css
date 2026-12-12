@@ -35,6 +35,10 @@
   line-height: 1.2;
 }
 
+.comment-card__vote {
+  justify-self: start;
+}
+
 /* Keeps the line breaks people type, and breaks long links */
 .comment-card__content {
   overflow-wrap: anywhere;
@@ -48,6 +52,15 @@
 
 @media (width >= 48em) {
   .comment-card {
+    grid-template:
+      'vote header' auto
+      'vote content' 1fr
+      / auto minmax(0, 1fr);
+    column-gap: 24px;
     padding: 24px;
+  }
+
+  .comment-card__vote {
+    grid-area: vote;
   }
 }
