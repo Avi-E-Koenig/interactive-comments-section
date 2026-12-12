@@ -6,7 +6,7 @@ import { CommentForm } from './components/CommentForm/CommentForm';
 import { CommentThread } from './components/CommentThread/CommentThread';
 import { DeleteDialog } from './components/DeleteDialog/DeleteDialog';
 import { useAnnouncement } from './useAnnouncement';
-import { useNow } from './useNow';
+import { useNow } from './hooks/useNow';
 import './App.css';
 
 export function App() {
