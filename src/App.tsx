@@ -5,13 +5,14 @@ import { readSaved, save } from './comments/storage';
 import { CommentForm } from './components/CommentForm/CommentForm';
 import { CommentThread } from './components/CommentThread/CommentThread';
 import { DeleteDialog } from './components/DeleteDialog/DeleteDialog';
+import { useAnnouncement } from './useAnnouncement';
 import { useNow } from './useNow';
 import './App.css';
 
 export function App() {
   const [discussion, dispatch] = useReducer(reducer, null, readSaved);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [announcement, setAnnouncement] = useState({ key: 0, text: '' });
+  const { announcement, announce } = useAnnouncement();
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const now = useNow();
@@ -34,10 +35,6 @@ export function App() {
   useEffect(() => {
     if (discussion) save(discussion);
   }, [discussion]);
-
-  function announce(text: string) {
-    setAnnouncement(({ key }) => ({ key: key + 1, text }));
-  }
 
   function addComment(content: string) {
     dispatch({ type: 'commentAdded', content, createdAt: Date.now() });
@@ -103,8 +100,7 @@ export function App() {
           </>
         )}
         <div className="visually-hidden" aria-live="polite">
-          {/* The key makes a new element each time, so a repeated message is read again */}
-          <p key={announcement.key}>{announcement.text}</p>
+          {announcement && <p>{announcement}</p>}
         </div>
       </main>
 
