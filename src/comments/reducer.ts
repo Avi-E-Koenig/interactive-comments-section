@@ -1,7 +1,8 @@
 import { sortByScore, type Discussion, type Post, type Vote } from './discussion';
 
 export type Action =
-  { type: 'loaded'; discussion: Discussion } | { type: 'voted'; id: number; vote: Vote };
+  { type: 'loaded'; discussion: Discussion } | { type: 'voted'; id: number; vote: Vote }
+  | { type: 'commentAdded'; content: string; createdAt: number };
 
 /** The state is null until the comments have loaded */
 export function reducer(state: Discussion | null, action: Action): Discussion | null {
@@ -16,7 +17,20 @@ export function reducer(state: Discussion | null, action: Action): Discussion | 
       return updatePost(state, action.id, (post) => ({
         vote: post.vote === action.vote ? 0 : action.vote,
       }));
+    case 'commentAdded':
+      return {
+        ...state,
+        comments: [...state.comments, { ...newPost(state, action), replies: [] }],
+      };
   }
+}
+
+function newPost(
+  { currentUser, comments }: Discussion,
+  { content, createdAt }: { content: string; createdAt: number },
+): Post {
+  const ids = comments.flatMap(({ id, replies }) => [id, ...replies.map((reply) => reply.id)]);
+  return { id: Math.max(0, ...ids) + 1, content, createdAt, score: 0, vote: 0, user: currentUser };
 }
 
 /** Changes one comment or reply; ids are unique across both */

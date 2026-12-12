@@ -138,3 +138,46 @@ describe('voting', () => {
     expect(within(card('How long have you been coding for?')).getByText('5')).toBeInTheDocument();
   });
 });
+
+describe('adding a comment', () => {
+  const field = () => screen.getByRole('textbox', { name: 'Add a comment' });
+  const send = () => screen.getByRole('button', { name: 'Send' });
+
+  it('adds your comment after the others and empties the field', async () => {
+    const user = await openApp();
+
+    await user.type(field(), 'Great work!');
+    await user.click(send());
+
+    expect(authors()).toEqual(['amyrobson', 'maxblagun', 'ramsesmiron', 'juliusomo', 'juliusomo']);
+    const added = within(card('Great work!'));
+    expect(added.getByText('you')).toBeInTheDocument();
+    expect(added.getByText('just now')).toBeInTheDocument();
+    expect(added.getByText('0')).toBeInTheDocument();
+    expect(field()).toHaveValue('');
+  });
+
+  it('tells screen readers about every new comment', async () => {
+    const user = await openApp();
+
+    await user.type(field(), 'One');
+    await user.click(send());
+    const first = screen.getByText('Comment added');
+
+    await user.type(field(), 'Two');
+    await user.click(send());
+
+    // A new element: repeating the same text in the old one would stay silent
+    expect(first).not.toBeInTheDocument();
+    expect(screen.getByText('Comment added')).toBeInTheDocument();
+  });
+
+  it('adds nothing when the field is empty', async () => {
+    const user = await openApp();
+
+    await user.click(send());
+
+    expect(screen.getAllByRole('article')).toHaveLength(4);
+    expect(field()).toHaveFocus();
+  });
+});

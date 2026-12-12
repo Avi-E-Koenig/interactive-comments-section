@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { fetchDiscussion } from './comments/fetchDiscussion';
 import { reducer } from './comments/reducer';
+import { CommentForm } from './components/CommentForm/CommentForm';
 import { CommentThread } from './components/CommentThread/CommentThread';
 import { useNow } from './useNow';
 import './App.css';
@@ -8,6 +9,7 @@ import './App.css';
 export function App() {
   const [discussion, dispatch] = useReducer(reducer, null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [announcement, setAnnouncement] = useState({ key: 0, text: '' });
   const now = useNow();
   // The ages in data.json count back from here. A later time would turn "1 week ago" into 6 days
   const [openedAt] = useState(now);
@@ -25,6 +27,15 @@ export function App() {
     };
   }, [needsLoading, openedAt]);
 
+  function announce(text: string) {
+    setAnnouncement(({ key }) => ({ key: key + 1, text }));
+  }
+
+  function addComment(content: string) {
+    dispatch({ type: 'commentAdded', content, createdAt: Date.now() });
+    announce('Comment added');
+  }
+
   return (
     <div className="page">
       <main className="page__main">
@@ -39,19 +50,31 @@ export function App() {
           </div>
         )}
         {discussion && (
-          <ul className="page__comments">
-            {discussion.comments.map((comment) => (
-              <li key={comment.id}>
-                <CommentThread
-                  comment={comment}
-                  currentUser={discussion.currentUser}
-                  now={now}
-                  onVote={(id, vote) => dispatch({ type: 'voted', id, vote })}
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="page__comments">
+              {discussion.comments.map((comment) => (
+                <li key={comment.id}>
+                  <CommentThread
+                    comment={comment}
+                    currentUser={discussion.currentUser}
+                    now={now}
+                    onVote={(id, vote) => dispatch({ type: 'voted', id, vote })}
+                  />
+                </li>
+              ))}
+            </ul>
+            <CommentForm
+              author={discussion.currentUser}
+              label="Add a comment"
+              submitLabel="Send"
+              onSubmit={addComment}
+            />
+          </>
         )}
+        <div className="visually-hidden" aria-live="polite">
+          {/* The key makes a new element each time, so a repeated message is read again */}
+          <p key={announcement.key}>{announcement.text}</p>
+        </div>
       </main>
 
       <footer className="attribution">

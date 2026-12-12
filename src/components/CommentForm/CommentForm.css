@@ -1,0 +1,66 @@
+.comment-form {
+  display: grid;
+  grid-template:
+    'field field' auto
+    'avatar submit' auto
+    / auto auto;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.comment-form__field {
+  grid-area: field;
+  width: 100%;
+  min-height: 6rem;
+  padding: 8px 16px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-heading);
+  caret-color: var(--color-accent);
+
+  /* Grows with the text; browsers without it show a scrollbar instead */
+  field-sizing: content;
+  resize: vertical;
+}
+
+.comment-form__field::placeholder {
+  color: var(--color-text);
+  opacity: 1;
+}
+
+.comment-form__field:hover,
+.comment-form__field:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.comment-form__field:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 0;
+}
+
+.comment-form__avatar {
+  grid-area: avatar;
+  align-self: center;
+}
+
+.comment-form__submit {
+  grid-area: submit;
+}
+
+@media (width >= 48em) {
+  .comment-form {
+    --avatar-size: 40px;
+
+    grid-template: 'avatar field submit' auto / auto minmax(0, 1fr) auto;
+    align-items: start;
+    padding: 24px;
+  }
+
+  .comment-form__avatar {
+    align-self: start;
+  }
+}

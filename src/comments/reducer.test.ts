@@ -78,3 +78,28 @@ describe('voted', () => {
     expect(comments.map(({ id }) => id)).toEqual([1, 2]);
   });
 });
+
+describe('commentAdded', () => {
+  const added = () => reduce({ type: 'commentAdded', content: 'Hello', createdAt: 99 }).comments;
+
+  it('adds a comment by the current user at the end', () => {
+    expect(added()).toHaveLength(3);
+    expect(added()[2]).toEqual({
+      id: 5,
+      content: 'Hello',
+      createdAt: 99,
+      score: 0,
+      vote: 0,
+      user: me,
+      replies: [],
+    });
+  });
+
+  it('starts with id 1 when there are no posts', () => {
+    const empty = { currentUser: me, comments: [] };
+
+    const { comments } = reduce({ type: 'commentAdded', content: 'First', createdAt: 0 }, empty);
+
+    expect(comments[0].id).toBe(1);
+  });
+});
