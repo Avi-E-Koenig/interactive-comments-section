@@ -1,0 +1,18 @@
+.comment-thread,
+.comment-thread__replies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-gap);
+}
+
+.comment-thread__replies {
+  padding-left: 16px;
+  border-left: 2px solid var(--color-line);
+}
+
+@media (width >= 48em) {
+  .comment-thread__replies {
+    margin-left: 46px;
+    padding-left: 40px;
+  }
+}

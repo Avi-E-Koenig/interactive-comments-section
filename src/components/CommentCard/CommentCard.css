@@ -1,0 +1,53 @@
+.comment-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.comment-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}
+
+.comment-card__author {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.comment-card__name {
+  color: var(--color-heading);
+  font-weight: 500;
+}
+
+.comment-card__badge {
+  padding: 2px 6px;
+  border-radius: var(--radius-badge);
+  background-color: var(--color-accent);
+  color: var(--color-surface);
+  font-size: var(--text-badge);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Keeps the line breaks people type, and breaks long links */
+.comment-card__content {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.comment-card__mention {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+@media (width >= 48em) {
+  .comment-card {
+    padding: 24px;
+  }
+}

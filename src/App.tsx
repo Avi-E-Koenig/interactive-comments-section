@@ -1,3 +1,60 @@
+import { useEffect, useReducer, useState } from 'react';
+import { fetchDiscussion } from './comments/fetchDiscussion';
+import { reducer } from './comments/reducer';
+import { CommentThread } from './components/CommentThread/CommentThread';
+import { useNow } from './useNow';
+import './App.css';
+
 export function App() {
-  return <main />;
+  const [discussion, dispatch] = useReducer(reducer, null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const now = useNow();
+  // The ages in data.json count back from here. A later time would turn "1 week ago" into 6 days
+  const [openedAt] = useState(now);
+
+  const needsLoading = discussion === null && !loadFailed;
+
+  useEffect(() => {
+    if (!needsLoading) return;
+    let isCurrent = true;
+    fetchDiscussion(openedAt)
+      .then((loaded) => isCurrent && dispatch({ type: 'loaded', discussion: loaded }))
+      .catch(() => isCurrent && setLoadFailed(true));
+    return () => {
+      isCurrent = false;
+    };
+  }, [needsLoading, openedAt]);
+
+  return (
+    <div className="page">
+      <main className="page__main">
+        <h1 className="visually-hidden">Comments</h1>
+        {needsLoading && <p>Loading comments…</p>}
+        {loadFailed && (
+          <div role="alert">
+            <p>The comments couldn't be loaded.</p>
+            <button className="page__retry" type="button" onClick={() => setLoadFailed(false)}>
+              Try again
+            </button>
+          </div>
+        )}
+        {discussion && (
+          <ul className="page__comments">
+            {discussion.comments.map((comment) => (
+              <li key={comment.id}>
+                <CommentThread comment={comment} currentUser={discussion.currentUser} now={now} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+
+      <footer className="attribution">
+        <p>
+          Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>.
+          Coded by <a href="https://github.com/Avi-E-Koenig">Avi Koenig</a>.
+        </p>
+      </footer>
+    </div>
+  );
 }

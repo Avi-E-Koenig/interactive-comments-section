@@ -1,0 +1,10 @@
+.avatar {
+  display: block;
+  flex-shrink: 0;
+  width: var(--avatar-size, 32px);
+}
+
+.avatar img {
+  width: 100%;
+  height: auto;
+}
