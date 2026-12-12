@@ -5,3 +5,4 @@ package-lock.json
 # Frontend Mentor starter docs, kept as provided
 AGENTS.md
 style-guide.md
+public/data.json
