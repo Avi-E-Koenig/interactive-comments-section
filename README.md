@@ -45,7 +45,7 @@ Users should be able to:
 
 ### Links
 
-- Solution URL: [My Frontend Mentor solutions](https://www.frontendmentor.io/profile/Avi-E-Koenig?tab=solutions)
+- Solution URL: [My solution on Frontend Mentor](https://www.frontendmentor.io/solutions/interactive-comments-in-react-with-33-integration-tests-vitest-lgJVZ0rL3F)
 - Repository URL: [github.com/Avi-E-Koenig/interactive-comments-section](https://github.com/Avi-E-Koenig/interactive-comments-section)
 - Live Site URL: [avi-e-koenig.github.io/interactive-comments-section](https://avi-e-koenig.github.io/interactive-comments-section/)
 
@@ -90,21 +90,23 @@ The logic is outside the components, in [`src/comments`](./src/comments):
 - [`fetchDiscussion.ts`](./src/comments/fetchDiscussion.ts) and [`storage.ts`](./src/comments/storage.ts): where the discussion comes from
 - [`dates.ts`](./src/comments/dates.ts) and [`mention.ts`](./src/comments/mention.ts): "2 weeks ago" and "@username"
 
+**Where the comments come from.** On the first visit there is nothing saved, so `App` fetches `data.json`. Every change after that is saved to `localStorage`, and the next visit starts from there without a request. If the saved data is damaged, it is ignored and `data.json` is fetched again.
+
 ### How it is tested
 
-There are 121 tests. For each feature I wrote the tests before the code and watched them fail first.
+There are 134 tests. For each feature I wrote the tests before the code and watched them fail first.
 
 | Kind                  | Count | What they cover                                                                          |
 | --------------------- | ----- | ---------------------------------------------------------------------------------------- |
-| Integration tests     | 33    | `App` with all its real parts: read, vote, add, reply, edit, delete, and reload the page |
-| Unit tests, logic     | 72    | The functions in `src/comments` and the hook for screen reader messages                  |
+| Integration tests     | 34    | `App` with all its real parts: read, vote, add, reply, edit, delete, and reload the page |
+| Unit tests, logic     | 84    | The functions in `src/comments` and the hook for screen reader messages                  |
 | Unit tests, component | 16    | `CommentForm`, `VoteControl` and `DeleteDialog`, the three that handle input themselves  |
 
 **The integration tests replace only `fetch`.** The reducer, the storage, the dates and all components are the real ones. Each test does what a person would do, such as press Reply, type, press Reply again, and then looks at the page.
 
 **`CommentCard`, `CommentThread` and `ActionButton` have no tests of their own.** They only make sense together, and every integration test goes through them.
 
-**The tests are tested too.** I broke the code on purpose in 36 places, such as an inverted vote, a missing focus call or a wrong sort, and at least one test failed each time. The first round let two breaks through: one led to a new test, the other to removing a check that did nothing.
+**The tests are tested too.** I broke the code on purpose in 39 places, such as an inverted vote, a missing focus call or a wrong sort, and at least one test failed each time. The first round let two breaks through: one led to a new test, the other to removing a check that did nothing.
 
 ### Where I changed the design
 
@@ -131,7 +133,7 @@ Some of the design's colours are too faint to meet WCAG 2.2 AA, so I changed the
 
 **"1 week ago" sometimes became "6 days ago".** The ages in `data.json` became dates when the file arrived, a few milliseconds after the app had noted the current time. The reply was then just under a week old. One integration test failed now and then, which is how I noticed. I wrote a test with a clock that moves on at every call, so it failed every time, and then gave both calculations the same starting time.
 
-**Messages for screen readers got lost.** After a reply, the focus returns to the Reply button and a live region says "Reply added". All tests passed, but the Orca screen reader never said it: a message that arrives together with a focus move is dropped. It now follows 200ms later, in [`useAnnouncement.ts`](./src/useAnnouncement.ts).
+**Messages for screen readers got lost.** After a reply, the focus returns to the Reply button and a live region says "Reply added". All tests passed, but the Orca screen reader never said it: a message that arrives together with a focus move is dropped. It now follows 200ms later, in [`useAnnouncement.ts`](./src/hooks/useAnnouncement.ts).
 
 **Closing the dialog has to come before removing it.** If React simply takes the `<dialog>` away, the browser has no chance to return the focus. Every way out, Escape included, now goes through the dialog's `close` event, and only then is it removed.
 
