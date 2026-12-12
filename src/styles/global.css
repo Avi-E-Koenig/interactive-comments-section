@@ -108,3 +108,19 @@ body {
 .button:hover {
   background-color: var(--color-accent-hover);
 }
+
+.button--neutral {
+  background-color: var(--color-text);
+}
+
+.button--neutral:hover {
+  background-color: var(--color-heading);
+}
+
+.button--danger {
+  background-color: var(--color-danger);
+}
+
+.button--danger:hover {
+  background-color: var(--color-danger-hover);
+}

@@ -21,10 +21,19 @@ interface CommentCardProps {
   onVote: (vote: Vote) => void;
   onReply: (content: string) => void;
   onEdit: (content: string) => void;
+  onDelete: () => void;
 }
 
 /** One comment or reply, with the forms to answer or edit it */
-export function CommentCard({ post, currentUser, now, onVote, onReply, onEdit }: CommentCardProps) {
+export function CommentCard({
+  post,
+  currentUser,
+  now,
+  onVote,
+  onReply,
+  onEdit,
+  onDelete,
+}: CommentCardProps) {
   // Your own posts have an edit form, the others a reply form. Never both
   const [isFormOpen, setIsFormOpen] = useState(false);
   const formButton = useRef<HTMLButtonElement>(null);
@@ -80,6 +89,11 @@ export function CommentCard({ post, currentUser, now, onVote, onReply, onEdit }:
           <VoteControl score={totalScore(post)} vote={post.vote} onVote={onVote} />
         </div>
         <div className="comment-card__actions">
+          {isOwn && (
+            <ActionButton icon="delete" tone="danger" onClick={onDelete}>
+              Delete
+            </ActionButton>
+          )}
           <ActionButton
             icon={isOwn ? 'edit' : 'reply'}
             aria-expanded={isFormOpen}

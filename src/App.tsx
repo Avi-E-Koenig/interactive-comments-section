@@ -1,8 +1,9 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { fetchDiscussion } from './comments/fetchDiscussion';
 import { reducer } from './comments/reducer';
 import { CommentForm } from './components/CommentForm/CommentForm';
 import { CommentThread } from './components/CommentThread/CommentThread';
+import { DeleteDialog } from './components/DeleteDialog/DeleteDialog';
 import { useNow } from './useNow';
 import './App.css';
 
@@ -10,6 +11,8 @@ export function App() {
   const [discussion, dispatch] = useReducer(reducer, null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [announcement, setAnnouncement] = useState({ key: 0, text: '' });
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const now = useNow();
   // The ages in data.json count back from here. A later time would turn "1 week ago" into 6 days
   const [openedAt] = useState(now);
@@ -46,10 +49,20 @@ export function App() {
     announce('Comment updated');
   }
 
+  function confirmDelete(id: number) {
+    dispatch({ type: 'deleted', id });
+    setDeletingId(null);
+    announce('Comment deleted');
+    // The Delete button goes away with its card, which would drop the keyboard focus
+    heading.current?.focus({ preventScroll: true });
+  }
+
   return (
     <div className="page">
       <main className="page__main">
-        <h1 className="visually-hidden">Comments</h1>
+        <h1 className="visually-hidden" tabIndex={-1} ref={heading}>
+          Comments
+        </h1>
         {needsLoading && <p>Loading comments…</p>}
         {loadFailed && (
           <div role="alert">
@@ -71,6 +84,7 @@ export function App() {
                     onVote={(id, vote) => dispatch({ type: 'voted', id, vote })}
                     onReply={addReply}
                     onEdit={edit}
+                    onDelete={setDeletingId}
                   />
                 </li>
               ))}
@@ -88,6 +102,13 @@ export function App() {
           <p key={announcement.key}>{announcement.text}</p>
         </div>
       </main>
+
+      {deletingId !== null && (
+        <DeleteDialog
+          onConfirm={() => confirmDelete(deletingId)}
+          onCancel={() => setDeletingId(null)}
+        />
+      )}
 
       <footer className="attribution">
         <p>

@@ -9,6 +9,7 @@ interface CommentThreadProps {
   onVote: (id: number, vote: Vote) => void;
   onReply: (id: number, content: string) => void;
   onEdit: (id: number, content: string) => void;
+  onDelete: (id: number) => void;
 }
 
 /** A comment with its replies. Tells the app which of them was used */
@@ -19,6 +20,7 @@ export function CommentThread({
   onVote,
   onReply,
   onEdit,
+  onDelete,
 }: CommentThreadProps) {
   const renderCard = (post: Comment | Reply) => (
     <CommentCard
@@ -28,6 +30,7 @@ export function CommentThread({
       onVote={(vote) => onVote(post.id, vote)}
       onReply={(content) => onReply(post.id, content)}
       onEdit={(content) => onEdit(post.id, content)}
+      onDelete={() => onDelete(post.id)}
     />
   );
 

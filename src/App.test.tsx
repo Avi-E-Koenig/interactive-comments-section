@@ -334,3 +334,59 @@ describe('editing', () => {
     );
   });
 });
+
+describe('deleting', () => {
+  const deleteButton = () => screen.getByRole('button', { name: 'Delete' });
+  const dialog = () => screen.queryByRole('dialog', { name: 'Delete comment' });
+
+  it('asks first, then deletes your reply', async () => {
+    const user = await openApp();
+
+    await user.click(deleteButton());
+    expect(dialog()).toHaveAccessibleDescription(/can't be undone/);
+    expect(screen.getAllByRole('article')).toHaveLength(4);
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    expect(authors()).toEqual(['amyrobson', 'maxblagun', 'ramsesmiron']);
+    expect(dialog()).not.toBeInTheDocument();
+    expect(screen.getByText('Comment deleted')).toBeInTheDocument();
+  });
+
+  it('moves the focus to the heading, because the Delete button is gone', async () => {
+    const user = await openApp();
+
+    await user.click(deleteButton());
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    expect(screen.getByRole('heading', { name: 'Comments' })).toHaveFocus();
+  });
+
+  it('keeps the reply when you cancel', async () => {
+    const user = await openApp();
+
+    await user.click(deleteButton());
+    await user.click(screen.getByRole('button', { name: 'No, cancel' }));
+
+    expect(dialog()).not.toBeInTheDocument();
+    expect(card("I couldn't agree more.")).toBeInTheDocument();
+  });
+
+  it('deletes a comment you just added, and only that one', async () => {
+    const user = await openApp();
+    await user.type(screen.getByRole('textbox', { name: 'Add a comment' }), 'Oops');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+
+    await user.click(within(card('Oops')).getByRole('button', { name: 'Delete' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    expect(screen.queryByText('Oops')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(4);
+  });
+
+  it('offers Delete on your own posts only', async () => {
+    await openApp();
+
+    expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
+    expect(card("I couldn't agree more.")).toContainElement(deleteButton());
+  });
+});

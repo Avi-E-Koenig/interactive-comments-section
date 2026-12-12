@@ -5,7 +5,8 @@ export type Action =
   | { type: 'voted'; id: number; vote: Vote }
   | { type: 'commentAdded'; content: string; createdAt: number }
   | { type: 'replyAdded'; to: number; content: string; createdAt: number }
-  | { type: 'edited'; id: number; content: string };
+  | { type: 'edited'; id: number; content: string }
+  | { type: 'deleted'; id: number };
 
 /** The state is null until the comments have loaded */
 export function reducer(state: Discussion | null, action: Action): Discussion | null {
@@ -22,6 +23,15 @@ export function reducer(state: Discussion | null, action: Action): Discussion | 
       }));
     case 'edited':
       return updatePost(state, action.id, () => ({ content: action.content }));
+    case 'deleted': {
+      const isKept = ({ id }: Post) => id !== action.id;
+      return {
+        ...state,
+        comments: state.comments
+          .filter(isKept)
+          .map((comment) => ({ ...comment, replies: comment.replies.filter(isKept) })),
+      };
+    }
     case 'commentAdded':
       return {
         ...state,

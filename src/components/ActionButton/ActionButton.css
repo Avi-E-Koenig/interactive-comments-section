@@ -10,3 +10,11 @@
 .action-button:hover {
   color: var(--color-accent-hover);
 }
+
+.action-button--danger {
+  color: var(--color-danger);
+}
+
+.action-button--danger:hover {
+  color: var(--color-danger-hover);
+}

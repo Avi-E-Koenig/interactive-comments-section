@@ -145,3 +145,18 @@ describe('edited', () => {
     expect(comments[1].replies.map(({ content }) => content)).toEqual(['post 3', 'New text']);
   });
 });
+
+describe('deleted', () => {
+  it('removes a reply and keeps the rest', () => {
+    const { comments } = reduce({ type: 'deleted', id: 4 });
+
+    expect(comments).toHaveLength(2);
+    expect(comments[1].replies.map(({ id }) => id)).toEqual([3]);
+  });
+
+  it('removes a comment together with its replies', () => {
+    const { comments } = reduce({ type: 'deleted', id: 2 });
+
+    expect(comments.map(({ id }) => id)).toEqual([1]);
+  });
+});
