@@ -1,119 +1,171 @@
-# Frontend Mentor - Interactive comments section
+# Frontend Mentor - Interactive comments section solution
 
-![Design preview for the Interactive comments section coding challenge](preview.jpg)
+This is a solution to the [Interactive comments section challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/interactive-comments-section-iG1RugEG9). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
-## Welcome! 👋
+## Table of contents
 
-Thanks for checking out this front-end coding challenge.
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Screenshot](#screenshot)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [Running it locally](#running-it-locally)
+  - [Component breakdown](#component-breakdown)
+  - [How it is tested](#how-it-is-tested)
+  - [Where I changed the design](#where-i-changed-the-design)
+  - [Decisions the brief left open](#decisions-the-brief-left-open)
+  - [What tripped me up](#what-tripped-me-up)
+  - [What I learned](#what-i-learned)
+  - [Checks](#checks)
+  - [Continued development](#continued-development)
+  - [AI Collaboration](#ai-collaboration)
+- [Author](#author)
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+## Overview
 
-**To do this challenge, you need a strong understanding of HTML, CSS and JavaScript.**
+A comments section where you can add, answer, edit, delete and vote on comments, and find everything as you left it on your next visit. It is the second project of Frontend Mentor's front-end testing path, so the focus is on integration tests.
 
-## The challenge
+### The challenge
 
-Your challenge is to build out this interactive comments section and get it looking as close to the design as possible.
-
-You can use any tools you like to help you complete the challenge. So if you've got something you'd like to practice, feel free to give it a go.
-
-We provide the data in a local `data.json` file, so use that to populate the content on the first load. If you want to take it up a notch, feel free to build this as a full-stack CRUD application!
-
-Your users should be able to:
+Users should be able to:
 
 - View the optimal layout for the app depending on their device's screen size
 - See hover states for all interactive elements on the page
 - Create, Read, Update, and Delete comments and replies
 - Upvote and downvote comments
-- **Bonus**: If you're building a purely front-end project, use `localStorage` to save the current state in the browser that persists when the browser is refreshed.
-- **Bonus**: Instead of using the `createdAt` strings from the `data.json` file, try using timestamps and dynamically track the time since the comment or reply was posted.
+- **Bonus**: Keep the state in the browser with `localStorage`
+- **Bonus**: See how long ago something was posted, worked out from real timestamps
 
-### Want some support on the challenge? 
+### Screenshot
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+![The comments section at 1440px: two comments, two replies indented beside a vertical line, and an open form that answers the first comment, with "@amyrobson" already filled in](./screenshots/desktop.jpg)
 
-### Expected behaviour
+<img src="./screenshots/mobile.jpg" alt="The delete dialog on a 375px phone, with a grey 'No, cancel' button and a red 'Yes, delete' button" width="375">
 
-- First-level comments should be ordered by their score, whereas nested replies are ordered by time added.
-- Replying to a comment adds the new reply to the bottom of the nested replies within that comment.
-- A confirmation modal should pop up before a comment or reply is deleted.
-- Adding a new comment or reply uses the `currentUser` object from within the `data.json` file.
-- You can only edit or delete your own comments and replies.
+### Links
 
-## Where to find everything
+- Solution URL: [My Frontend Mentor solutions](https://www.frontendmentor.io/profile/Avi-E-Koenig?tab=solutions)
+- Repository URL: [github.com/Avi-E-Koenig/interactive-comments-section](https://github.com/Avi-E-Koenig/interactive-comments-section)
+- Live Site URL: [avi-e-koenig.github.io/interactive-comments-section](https://avi-e-koenig.github.io/interactive-comments-section/)
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design.
+## My process
 
-The designs are in JPG static format. Using JPGs will mean that you'll need to use your best judgment for styles such as `font-size`, `padding` and `margin`.
+### Built with
 
-If you would like the Figma design file to inspect the design in more detail, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+- React 19 and TypeScript (strict), built with Vite
+- Vitest, Testing Library, user-event and jsdom
+- Plain CSS: one stylesheet per component, BEM class names, design tokens as custom properties
+- The native `<dialog>` element
+- oxlint, Stylelint and Prettier
+- Rubik, self-hosted
+- GitHub Actions to build and deploy to GitHub Pages
 
-You will find all the required assets in the `/images` folder. The assets are already optimized.
+### Running it locally
 
-There is also a `style-guide.md` file containing the information you'll need, such as color palette and fonts.
+```bash
+npm ci
+npm run dev      # Vite dev server
+npm test         # Vitest
+npm run build    # tsc -b, then vite build into dist/
+```
 
-## Using AI coding assistants
+### Component breakdown
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+```text
+App                    the discussion (useReducer), loading, saving
+├─ CommentThread       a comment with its replies
+│  └─ CommentCard      one comment or reply, and whether its form is open
+│     ├─ VoteControl
+│     ├─ ActionButton  Reply, Edit, Delete
+│     └─ CommentForm   reply or edit
+├─ CommentForm         new comment
+└─ DeleteDialog
+```
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+The logic is outside the components, in [`src/comments`](./src/comments):
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+- [`reducer.ts`](./src/comments/reducer.ts): every change to the discussion, as a pure function
+- [`discussion.ts`](./src/comments/discussion.ts): the types, the score and the order
+- [`fetchDiscussion.ts`](./src/comments/fetchDiscussion.ts) and [`storage.ts`](./src/comments/storage.ts): where the discussion comes from
+- [`dates.ts`](./src/comments/dates.ts) and [`mention.ts`](./src/comments/mention.ts): "2 weeks ago" and "@username"
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+### How it is tested
 
-## Building your project
+There are 121 tests. For each feature I wrote the tests before the code and watched them fail first.
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+| Kind                  | Count | What they cover                                                                          |
+| --------------------- | ----- | ---------------------------------------------------------------------------------------- |
+| Integration tests     | 33    | `App` with all its real parts: read, vote, add, reply, edit, delete, and reload the page |
+| Unit tests, logic     | 72    | The functions in `src/comments` and the hook for screen reader messages                  |
+| Unit tests, component | 16    | `CommentForm`, `VoteControl` and `DeleteDialog`, the three that handle input themselves  |
 
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
+**The integration tests replace only `fetch`.** The reducer, the storage, the dates and all components are the real ones. Each test does what a person would do, such as press Reply, type, press Reply again, and then looks at the page.
 
-## Deploying your project
+**`CommentCard`, `CommentThread` and `ActionButton` have no tests of their own.** They only make sense together, and every integration test goes through them.
 
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
+**The tests are tested too.** I broke the code on purpose in 36 places, such as an inverted vote, a missing focus call or a wrong sort, and at least one test failed each time. The first round let two breaks through: one led to a new test, the other to removing a check that did nothing.
 
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
+### Where I changed the design
 
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
+Some of the design's colours are too faint to meet WCAG 2.2 AA, so I changed these and kept the rest:
 
-## Create a custom `README.md`
+| What                           | Design                    | Changed to        |
+| ------------------------------ | ------------------------- | ----------------- |
+| Delete, and its dialog button  | `#ed6368`, 3.19:1         | `#e5242a`, 4.55:1 |
+| The + and − icons              | `#c5c6ef` on grey, 1.53:1 | `#8688cb`, 3.04:1 |
+| Hover: Reply, Edit and buttons | `#c5c6ef`, 1.65:1         | `#696cbf`, 4.67:1 |
+| Hover: Delete                  | `#ffb8bb`, 1.64:1         | `#b7151b`, 6.70:1 |
+| The border of the text fields  | `#e9ebf0`, 1.19:1         | `#8993ae`, 3.07:1 |
 
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
+### Decisions the brief left open
 
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
+- **One vote per comment.** Pressing the same button again takes it back. Your vote is stored next to the score, not added to it.
+- **Comments are sorted by score when the page loads**, not while you vote. Otherwise a card could jump away from under your finger.
+- **A new comment appears at the bottom**, right above the form, until the next visit sorts it.
+- **The mention is ordinary text.** It is filled in for you, and you can edit or remove it.
+- **An empty comment** gets the browser's own message, because the design has no error state. A mention alone counts as empty.
+- **Reply and Edit close their form again** when pressed a second time.
 
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
+### What tripped me up
 
-## Submitting your solution
+**"1 week ago" sometimes became "6 days ago".** The ages in `data.json` became dates when the file arrived, a few milliseconds after the app had noted the current time. The reply was then just under a week old. One integration test failed now and then, which is how I noticed. I wrote a test with a clock that moves on at every call, so it failed every time, and then gave both calculations the same starting time.
 
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
+**Messages for screen readers got lost.** After a reply, the focus returns to the Reply button and a live region says "Reply added". All tests passed, but the Orca screen reader never said it: a message that arrives together with a focus move is dropped. It now follows 200ms later, in [`useAnnouncement.ts`](./src/useAnnouncement.ts).
 
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
+**Closing the dialog has to come before removing it.** If React simply takes the `<dialog>` away, the browser has no chance to return the focus. Every way out, Escape included, now goes through the dialog's `close` event, and only then is it removed.
 
-## Sharing your solution
+### What I learned
 
-There are multiple places you can share your solution:
+**An integration test survives a rewrite.** Halfway through I replaced the two states "is replying" and "is editing" by one, because a post is either yours or someone else's. No test had to change.
 
-1. Share your solution page in the **#finished-projects** channel of the [community](https://www.frontendmentor.io/community).
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
+**A state that starts as `null` keeps the types honest.** The reducer returns early until the comments have loaded, so there is no fake empty user to check for later:
 
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback.
+```ts
+if (state === null) return state;
+```
 
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
+### Checks
 
-## Got feedback for us?
+- Comparison with the Figma frames at 375px, 768px and 1440px, with the forms and the dialog open.
+- Everything with the keyboard alone in Chromium, Firefox and WebKit, including the focus after each form and the dialog.
+- Widths from 320px to 1920px with a browser font of 12px, 16px and 32px, and with a very long link as a comment: no overflow.
+- axe-core (WCAG 2.2 A/AA): no violations, with the forms and the dialog open as well.
+- A scripted run with the Orca screen reader: vote, reply, cancel and delete.
 
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
+### Continued development
 
-This challenge is completely free. Please share it with anyone who will find it useful for practice.
+- Add end-to-end tests with Playwright inside the repository, the next step of the path.
+- Build the full-stack version, with an API instead of `localStorage`.
 
-**Have fun building!** 🚀
+### AI Collaboration
+
+I used [Claude Code](https://claude.com/claude-code) as a pair programmer:
+
+- I chose the reducer, how the data is loaded and saved, one vote per comment, when comments are sorted, and to bring the colours up to AA. Claude wrote the tests, then the code and styles, and drafted this README.
+- Scripted checks compared the screens with the Figma frames, broke the code to test the tests, and ran the browser, axe-core and screen reader passes.
+
+## Author
+
+- Frontend Mentor - [@Avi-E-Koenig](https://www.frontendmentor.io/profile/Avi-E-Koenig)
+- GitHub - [@Avi-E-Koenig](https://github.com/Avi-E-Koenig)
