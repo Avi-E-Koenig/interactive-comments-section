@@ -1,0 +1,95 @@
+/* Design tokens (Figma variables) and page-wide base styles. */
+@font-face {
+  font-family: Rubik;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/rubik-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Rubik;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/rubik-latin-500-normal.woff2') format('woff2');
+}
+
+:root {
+  --color-page: #f5f6fa;
+  --color-surface: #fff;
+  --color-accent: #5357b6;
+  --color-heading: #334253;
+  --color-text: #67727e;
+  --color-line: #e9ebf0;
+
+  /* Darker than the design, to reach 4.5:1 for text and 3:1 for icons and borders (see the README) */
+  --color-accent-hover: #696cbf;
+  --color-danger: #e5242a;
+  --color-danger-hover: #b7151b;
+  --color-vote-icon: #8688cb;
+  --color-input-border: #8993ae;
+
+  --text-title: 1.5rem;
+  --text-badge: 0.8125rem;
+
+  --radius-card: 8px;
+  --radius-badge: 2px;
+  --radius-vote: 10px;
+
+  --focus-ring: 2px solid var(--color-accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+body {
+  font-family: Rubik, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-page);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
