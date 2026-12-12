@@ -181,3 +181,71 @@ describe('adding a comment', () => {
     expect(field()).toHaveFocus();
   });
 });
+
+describe('replying', () => {
+  const replyButton = (text: string) => within(card(text)).getByRole('button', { name: 'Reply' });
+  const field = (username: string) => screen.getByRole('textbox', { name: `Reply to ${username}` });
+
+  /** Both the card and its form have a button called Reply; this is the one in the form */
+  const submit = (username: string) =>
+    within(field(username).closest('form')!).getByRole('button', { name: 'Reply' });
+
+  it('adds the reply below the other replies to that comment', async () => {
+    const user = await openApp();
+
+    await user.click(replyButton('How long have you been coding for?'));
+    await user.type(field('maxblagun'), 'Ten years');
+    await user.click(submit('maxblagun'));
+
+    const replies = within(screen.getByRole('list', { name: 'Replies to maxblagun' }));
+    const last = within(replies.getAllByRole('article').at(-1)!);
+    expect(replies.getAllByRole('article')).toHaveLength(3);
+    expect(last.getByText('Ten years')).toBeInTheDocument();
+    expect(last.getByText('@maxblagun')).toBeInTheDocument();
+    expect(last.getByText('you')).toBeInTheDocument();
+    expect(screen.getByText('Reply added')).toBeInTheDocument();
+  });
+
+  it('keeps a reply to a reply in the same list', async () => {
+    const user = await openApp();
+
+    await user.click(replyButton('Focus on the fundamentals first.'));
+    await user.type(field('ramsesmiron'), 'Good point');
+    await user.click(submit('ramsesmiron'));
+
+    expect(authors()).toEqual(['amyrobson', 'maxblagun', 'ramsesmiron', 'juliusomo', 'juliusomo']);
+    expect(within(card('Good point')).getByText('@ramsesmiron')).toBeInTheDocument();
+  });
+
+  it('closes the form after a reply and returns the focus to its button', async () => {
+    const user = await openApp();
+
+    await user.click(replyButton('Impressive!'));
+    expect(replyButton('Impressive!')).toHaveAttribute('aria-expanded', 'true');
+    await user.keyboard('Agreed');
+    await user.click(submit('amyrobson'));
+
+    expect(screen.queryByRole('textbox', { name: 'Reply to amyrobson' })).not.toBeInTheDocument();
+    expect(replyButton('Impressive!')).toHaveFocus();
+    expect(replyButton('Impressive!')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes the form without replying when Reply is pressed again', async () => {
+    const user = await openApp();
+
+    await user.click(replyButton('Impressive!'));
+    await user.click(replyButton('Impressive!'));
+
+    expect(screen.queryByRole('textbox', { name: 'Reply to amyrobson' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(4);
+  });
+
+  it("offers Reply on other people's posts only", async () => {
+    await openApp();
+
+    expect(screen.getAllByRole('button', { name: 'Reply' })).toHaveLength(3);
+    expect(
+      within(card("I couldn't agree more.")).queryByRole('button', { name: 'Reply' }),
+    ).not.toBeInTheDocument();
+  });
+});

@@ -59,3 +59,40 @@ describe('CommentForm', () => {
     expect(onSubmit).toHaveBeenCalledWith('Hi');
   });
 });
+
+describe('CommentForm for a reply', () => {
+  function setupReply() {
+    const onSubmit = vi.fn();
+    render(
+      <CommentForm
+        author={author}
+        label="Reply to amyrobson"
+        submitLabel="Reply"
+        replyingTo="amyrobson"
+        initialText="@amyrobson "
+        autoFocus
+        onSubmit={onSubmit}
+      />,
+    );
+    return { user: userEvent.setup(), onSubmit };
+  }
+  const reply = () => screen.getByRole('button', { name: 'Reply' });
+
+  it('starts with the cursor after the mention', async () => {
+    const { user, onSubmit } = setupReply();
+
+    await user.keyboard('Thanks!');
+    await user.click(reply());
+
+    expect(onSubmit).toHaveBeenCalledWith('@amyrobson Thanks!');
+  });
+
+  it('asks for more than the mention', async () => {
+    const { user, onSubmit } = setupReply();
+
+    await user.click(reply());
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox')).toBeInvalid();
+  });
+});

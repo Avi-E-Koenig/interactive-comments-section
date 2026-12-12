@@ -103,3 +103,30 @@ describe('commentAdded', () => {
     expect(comments[0].id).toBe(1);
   });
 });
+
+describe('replyAdded', () => {
+  const reply = (to: number) =>
+    reduce({ type: 'replyAdded', to, content: '@amyrobson Hi', createdAt: 99 }).comments;
+
+  it('adds a reply to a comment after the replies it already has', () => {
+    const { replies } = reply(2)[1];
+
+    expect(replies.map(({ id }) => id)).toEqual([3, 4, 5]);
+    expect(replies[2]).toEqual({
+      id: 5,
+      content: '@amyrobson Hi',
+      createdAt: 99,
+      score: 0,
+      vote: 0,
+      user: me,
+      replyingTo: 'amyrobson',
+    });
+  });
+
+  it('adds a reply to a reply at the same level', () => {
+    const comments = reply(3);
+
+    expect(comments[1].replies.map(({ id }) => id)).toEqual([3, 4, 5]);
+    expect(comments[0].replies).toEqual([]);
+  });
+});

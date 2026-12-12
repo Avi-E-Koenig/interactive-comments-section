@@ -1,8 +1,10 @@
 import { sortByScore, type Discussion, type Post, type Vote } from './discussion';
 
 export type Action =
-  { type: 'loaded'; discussion: Discussion } | { type: 'voted'; id: number; vote: Vote }
-  | { type: 'commentAdded'; content: string; createdAt: number };
+  | { type: 'loaded'; discussion: Discussion }
+  | { type: 'voted'; id: number; vote: Vote }
+  | { type: 'commentAdded'; content: string; createdAt: number }
+  | { type: 'replyAdded'; to: number; content: string; createdAt: number };
 
 /** The state is null until the comments have loaded */
 export function reducer(state: Discussion | null, action: Action): Discussion | null {
@@ -21,6 +23,16 @@ export function reducer(state: Discussion | null, action: Action): Discussion | 
       return {
         ...state,
         comments: [...state.comments, { ...newPost(state, action), replies: [] }],
+      };
+    case 'replyAdded':
+      return {
+        ...state,
+        comments: state.comments.map((comment) => {
+          const target = [comment, ...comment.replies].find(({ id }) => id === action.to);
+          if (!target) return comment;
+          const reply = { ...newPost(state, action), replyingTo: target.user.username };
+          return { ...comment, replies: [...comment.replies, reply] };
+        }),
       };
   }
 }

@@ -1,6 +1,16 @@
-.comment-card {
+.comment-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-gap);
+}
+
+.comment-card {
+  display: grid;
+  grid-template:
+    'header header' auto
+    'content content' auto
+    'vote actions' auto
+    / auto minmax(0, 1fr);
   gap: 16px;
   padding: 16px;
   border-radius: var(--radius-card);
@@ -8,6 +18,7 @@
 }
 
 .comment-card__header {
+  grid-area: header;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
@@ -36,11 +47,34 @@
 }
 
 .comment-card__vote {
-  justify-self: start;
+  grid-area: vote;
+}
+
+.comment-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: actions;
+  gap: 0 16px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.comment-card__action {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.comment-card__action:hover {
+  color: var(--color-accent-hover);
 }
 
 /* Keeps the line breaks people type, and breaks long links */
 .comment-card__content {
+  grid-area: content;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -53,14 +87,14 @@
 @media (width >= 48em) {
   .comment-card {
     grid-template:
-      'vote header' auto
-      'vote content' 1fr
-      / auto minmax(0, 1fr);
+      'vote header actions' auto
+      'vote content content' 1fr
+      / auto minmax(0, 1fr) auto;
     column-gap: 24px;
     padding: 24px;
   }
 
-  .comment-card__vote {
-    grid-area: vote;
+  .comment-card__actions {
+    column-gap: 24px;
   }
 }

@@ -1,5 +1,6 @@
-import { useId, useState, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import type { User } from '../../comments/discussion';
+import { splitMention } from '../../comments/mention';
 import { Avatar } from '../Avatar/Avatar';
 import './CommentForm.css';
 
@@ -7,25 +8,46 @@ interface CommentFormProps {
   author: User;
   label: string;
   submitLabel: string;
+  initialText?: string;
+  /** A reply needs more than the mention of this username */
+  replyingTo?: string;
+  /** For forms that open on request: puts the cursor after the text */
+  autoFocus?: boolean;
   onSubmit: (content: string) => void;
 }
 
-export function CommentForm({ author, label, submitLabel, onSubmit }: CommentFormProps) {
+export function CommentForm({
+  author,
+  label,
+  submitLabel,
+  initialText = '',
+  replyingTo = '',
+  autoFocus = false,
+  onSubmit,
+}: CommentFormProps) {
   const id = useId();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
+  const field = useRef<HTMLTextAreaElement>(null);
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!autoFocus || !field.current) return;
+    const end = field.current.value.length;
+    field.current.focus();
+    field.current.setSelectionRange(end, end);
+  }, [autoFocus]);
+
+  function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    const field = event.currentTarget.elements.namedItem('content') as HTMLTextAreaElement;
-    const content = text.trim();
+    if (!field.current) return;
+    const isBlank = splitMention(text, replyingTo).rest.trim() === '';
 
     // The browser's own message, because the design has no error state
-    field.setCustomValidity(content === '' ? 'Write something first.' : '');
-    if (!field.reportValidity()) {
-      field.focus();
+    field.current.setCustomValidity(isBlank ? 'Write something first.' : '');
+    if (!field.current.reportValidity()) {
+      field.current.focus();
       return;
     }
-    onSubmit(content);
+    onSubmit(text.trim());
     setText('');
   }
 
@@ -37,7 +59,7 @@ export function CommentForm({ author, label, submitLabel, onSubmit }: CommentFor
       <textarea
         className="comment-form__field"
         id={id}
-        name="content"
+        ref={field}
         placeholder={`${label}…`}
         value={text}
         onChange={(event) => {

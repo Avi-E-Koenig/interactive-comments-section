@@ -36,6 +36,11 @@ export function App() {
     announce('Comment added');
   }
 
+  function addReply(to: number, content: string) {
+    dispatch({ type: 'replyAdded', to, content, createdAt: Date.now() });
+    announce('Reply added');
+  }
+
   return (
     <div className="page">
       <main className="page__main">
@@ -59,6 +64,7 @@ export function App() {
                     currentUser={discussion.currentUser}
                     now={now}
                     onVote={(id, vote) => dispatch({ type: 'voted', id, vote })}
+                    onReply={addReply}
                   />
                 </li>
               ))}
