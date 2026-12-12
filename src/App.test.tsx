@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { dataFile, mockFetch } from './test/fixtures';
@@ -24,6 +24,7 @@ async function openApp() {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -388,5 +389,61 @@ describe('deleting', () => {
 
     expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
     expect(card("I couldn't agree more.")).toContainElement(deleteButton());
+  });
+});
+
+describe('coming back later', () => {
+  /** Closes the app and opens it again, as a reload does. There is nothing to fetch this time */
+  async function reload() {
+    cleanup();
+    const fetch = mockFetch('Not found', { status: 404 }).mockClear();
+    render(<App />);
+    await screen.findAllByRole('article');
+    expect(fetch).not.toHaveBeenCalled();
+  }
+
+  it('still has your new comment and not the one you deleted', async () => {
+    const user = await openApp();
+    await user.type(screen.getByRole('textbox', { name: 'Add a comment' }), 'Great work!');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await user.click(
+      within(card("I couldn't agree more.")).getByRole('button', { name: 'Delete' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    await reload();
+
+    expect(authors()).toEqual(['amyrobson', 'maxblagun', 'ramsesmiron', 'juliusomo']);
+    expect(card('Great work!')).toBeInTheDocument();
+  });
+
+  it('remembers your vote', async () => {
+    const user = await openApp();
+    await user.click(within(card('Impressive!')).getByRole('button', { name: 'Upvote' }));
+
+    await reload();
+
+    expect(within(card('Impressive!')).getByText('13')).toBeInTheDocument();
+    expect(within(card('Impressive!')).getByRole('button', { name: 'Upvote' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('sorts by the new scores only after the reload', async () => {
+    const close = structuredClone(dataFile);
+    close.comments[0].score = 12;
+    close.comments[1].score = 12;
+    const user = userEvent.setup();
+    mockFetch(close);
+    render(<App />);
+    await screen.findAllByRole('article');
+    expect(authors().slice(0, 2)).toEqual(['maxblagun', 'ramsesmiron']);
+
+    await user.click(within(card('Impressive!')).getByRole('button', { name: 'Upvote' }));
+    expect(authors()[0]).toBe('maxblagun');
+
+    await reload();
+    expect(authors()[0]).toBe('amyrobson');
   });
 });

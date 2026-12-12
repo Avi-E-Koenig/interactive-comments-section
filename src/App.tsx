@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { fetchDiscussion } from './comments/fetchDiscussion';
 import { reducer } from './comments/reducer';
+import { readSaved, save } from './comments/storage';
 import { CommentForm } from './components/CommentForm/CommentForm';
 import { CommentThread } from './components/CommentThread/CommentThread';
 import { DeleteDialog } from './components/DeleteDialog/DeleteDialog';
@@ -8,7 +9,7 @@ import { useNow } from './useNow';
 import './App.css';
 
 export function App() {
-  const [discussion, dispatch] = useReducer(reducer, null);
+  const [discussion, dispatch] = useReducer(reducer, null, readSaved);
   const [loadFailed, setLoadFailed] = useState(false);
   const [announcement, setAnnouncement] = useState({ key: 0, text: '' });
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -29,6 +30,10 @@ export function App() {
       isCurrent = false;
     };
   }, [needsLoading, openedAt]);
+
+  useEffect(() => {
+    if (discussion) save(discussion);
+  }, [discussion]);
 
   function announce(text: string) {
     setAnnouncement(({ key }) => ({ key: key + 1, text }));
